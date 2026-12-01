@@ -1,19 +1,27 @@
 # trocki-messanger
 
-Telefon ve bilgisayar için hesap gerektirmeden açılan Türkçe web arayüzü.
+Telefon ve bilgisayarda tarayıcıdan açılan, internet üzerinden çalışan bağımsız Türkçe mesajlaşma uygulaması.
 
-## Güncel sürüm: hesapsız ve yerel
+## Güncel web sürümü
 
-Kullanıcının talebiyle zorunlu misafir hesabı kaldırıldı. Uygulama Supabase Auth'a bağlanmadan doğrudan açılır. Güncel giriş noktası `src/local-api.js` ve `src/local-store.js` kullanır.
+- Kayıt, şifre veya misafir giriş ekranı olmadan otomatik cihaz kimliği ve benzersiz kullanıcı numarası.
+- Numara ile kişi ekleme; özel birebir sohbet ve 30 kişiye kadar grup sohbeti.
+- Yazılı mesaj, fotoğraf ve 60 saniyeye kadar ses kaydı; dosya sınırı 10 MB.
+- Birebir mesaj engelleme, çevrimiçi durumu, gönderildi/iletildi/okundu bilgisi.
+- Uygulama açıkken tarayıcı izin veriyorsa yeni mesaj bildirimleri.
+- Gece, Sade, Mor ve Sıcak temaları.
 
-- Kendime notlar alanında yazılı not, fotoğraf ve 60 saniyeye kadar ses kaydı.
-- Yazılı notlar ve ayarlar localStorage'da, fotoğraf ve ses dosyaları IndexedDB'de tutulur.
-- Gece, Sade, Mor ve Sıcak temaları; yerel görünen ad.
-- Giriş, kayıt, şifre ve misafir hesabı gerekmez.
+Mesajlar ve medya **sunucuda** saklanır ve diğer kullanıcıların cihazlarına internet üzerinden ulaşır. Güncel arayüz `src/device-api.js` üzerinden Supabase Edge Function `messenger` ile konuşur; Supabase Auth veya Anonymous Sign-Ins kullanılmaz.
 
-**Bu sürüm kişiler arasında internet üzerinden mesaj göndermez.** Kişi ekleme, grup sohbetleri ve bildirimler etkin değildir; arayüz bunu açıkça belirtir. Yerel kayıtlar için iletildi/okundu bilgisi gösterilmez. Tarayıcı verilerinin silinmesi kayıtları siler; başka cihazlarda bu verilere erişilemez. Yerel medya için üst sınır 10 MB'dır. Mikrofon HTTPS ve tarayıcı izni gerektirir.
+## Kimlik ve erişim
 
-## Geliştirme
+Tarayıcı ilk açılışta sunucudan rastgele 256 bit cihaz anahtarı alır. Anahtar localStorage'da saklanır; sunucuda yalnızca SHA-256 özeti tutulur. Her veri isteğinde sunucu cihaz anahtarını ve sohbet üyeliğini denetler. Cihaz oturumu 365 gün geçerlidir. Site verilerinin silinmesi veya başka tarayıcıya geçilmesi bu kimliğe erişimi kaybettirir; kalıcı hesap kurtarma bu sürümde yoktur.
+
+`dm_*` tablolarında RLS açıktır; `anon` ve `authenticated` için doğrudan erişim kapalıdır. Sunucudaki service-role anahtarı tarayıcıya gönderilmez. RPC'ler yalnızca service-role tarafından çağrılır. `device-messenger-media` bucket'ı özeldir; dosya bağlantısı ancak sohbet üyeliği doğrulandıktan sonra, sınırlı süreli olarak üretilir. Mesajlar uçtan uca şifrelenmez.
+
+`verify_jwt = false`, Supabase Auth JWT'si kullanılmadığı içindir: Edge Function veri işlemlerinde kendi cihaz token doğrulamasını uygular. Yalnızca yeni cihaz oluşturma işlemi cihaz token'ı gerektirmez; saatlik oluşturma ve dakikalık mesaj sınırlaması vardır. CORS web yayınının ve GitHub Pages'in tam origin değerleriyle sınırlandırılmıştır.
+
+## Geliştirme ve doğrulama
 
 Node.js 22 veya üstü:
 
@@ -24,12 +32,22 @@ npm run dev
 npm run build
 ```
 
-## Kaynak ve yayın
+Canlı API doğrulaması (üç test cihazı, özel/grup mesajı, medya, engelleme ve erişim reddi oluşturur):
+
+```sh
+node scripts/verify-web.mjs
+```
+
+Proxy kullanan Node 24 ortamında `NODE_USE_ENV_PROXY=1` gerekebilir. Betik cihaz anahtarlarını yazdırmaz. Güvenlik doğrulamalarının saf testleri `tests/device-security.test.js` içindedir.
+
+## Sunucu kurulumu
+
+Bağımsız Supabase projesi: `jcavmmyzrssgchloagii` (`trocki-messenger`). `supabase/device-messenger.sql` canlı projeye uygulanmış sunucu şemasının referansıdır; yeniden uygulanmamalıdır. Edge Function kaynakları `supabase/functions/messenger/` içindedir. Sunucu sıralı mesaj hız sınırı için cihaz bazlı transaction lock kullanır. Önceki `tm_*` şema ve yerel-not referans dosyaları güncel arayüz tarafından kullanılmaz; eski veriler silinmemiştir.
+
+## Yayın
 
 GitHub: https://github.com/trocki59-byte/trocki-messanger
 
-`.github/workflows/pages.yml`, `main` dalına gönderilen kodu test eder, derler ve GitHub Pages'e yayınlamayı dener. Pages için depo **Settings → Pages → Source: GitHub Actions** ayarı gerekir. `vite.config.js` göreli dosya yollarıyla hem Pages hem Sites barındırmasını destekler. Sites kimliği `.openai/hosting.json` içindedir.
+Sites kimliği `.openai/hosting.json` içindedir. GitHub Actions test ve derleme sonrası Pages yayını yapar; bunun için depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçilmelidir. Göreli asset yolları her iki host'u destekler.
 
-## Önceki sunucu çalışması
-
-`src/api.js` ve `supabase/` önceki Supabase uygulamasının referans dosyalarıdır. Güncel uygulama bunları içe aktarmaz, Supabase'e istek göndermez ve buluttaki verilerin erişim kurallarını değiştirmez. Bağımsız `trocki-messenger` projesindeki mevcut veriler silinmemiştir.
+Yeni mesajlar açık uygulamada yaklaşık 4 saniyede, arka planda yaklaşık 15 saniyede kontrol edilir; çevrimiçi bilgisi 60 saniyelik aktivite penceresine dayanır. Kapalı uygulamada push bildirimleri ve sesli/görüntülü arama bu sürümde yoktur.

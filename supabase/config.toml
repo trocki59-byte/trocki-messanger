@@ -1,0 +1,2 @@
+[functions.messenger]
+verify_jwt = false # Device secrets are checked on every data route in the function.
