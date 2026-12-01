@@ -1,1 +1,47 @@
 # trocki-messanger
+
+VİTANEX'ten bağımsız, telefon ve bilgisayar için Türkçe web mesajlaşma uygulaması.
+
+## Özellikler
+
+- Şifre veya kayıt formu olmadan otomatik Supabase misafir hesabı ve benzersiz kullanıcı numarası.
+- Birebir ve 30 kişiye kadar grup sohbetleri, fotoğraf ve 60 saniyeye kadar sesli mesaj.
+- Numara ile kişi ekleme ve birebir mesajlaşmayı sunucuda da durduran engelleme.
+- Son 60 saniyedeki aktiviteye göre çevrimiçi durumu; gönderildi, iletildi ve okundu bilgisi.
+- Uygulama açıkken, tarayıcının izin verdiği yeni mesaj bildirimleri.
+- Gece (varsayılan), Sade, Mor ve Sıcak; hesapta kaydedilen tema tercihi.
+
+## Çalıştırma
+
+Node.js 22 veya üstü:
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+Vite `dist/` dizinine statik çıktı üretir. Supabase bağlantısı `src/api.js` içindedir; yalnızca tarayıcıda paylaşılması güvenli publishable key kullanılır. Secret/service_role anahtarı istemcide bulunmaz.
+
+## Mevcut Supabase
+
+Proje: `ytgsmsvrkglszvitefdn`. Mevcut `profiles` ve eski `messages` korunmuştur. Yeni sohbetler `tm_*` tablolarını kullanır. `supabase/schema.sql`, eklenen yapının nihai referansıdır; mevcut projeye tekrar çalıştırılmamalıdır. Canlı projeye `trocki_guest_messenger` ve `bound_receipts_to_observed_messages` değişiklikleri uygulanmıştır.
+
+**Gerekli ayar:** Authentication → Sign In / Providers → Anonymous Sign-Ins → Allow anonymous sign-ins → Save.
+
+RLS, sohbet üyeliğine göre erişimi sınırlar. `messenger-media` bucket'ı özeldir; yüklemeler 10 MB ve izin verilen MIME türleriyle sınırlıdır. Sunucuda kontrollü işlemler için private şemadaki fonksiyonlara yalnızca doğrulanmış kimlikler erişebilir. Üç kullanıcılı SQL doğrulaması `tests/database.sql` içindedir; tek transaction içinde çalışır ve `ROLLBACK` ile test verilerini geri alır.
+
+## İlk sürüm sınırları
+
+- Misafir oturumu bu tarayıcıya aittir. Site verileri silinirse veya başka cihaz kullanılırsa eski hesaba erişim kaybolur.
+- Mesajlar uçtan uca şifrelenmez. Grup yöneticisi araçları, uygulama kapalıyken push bildirimleri, arama ve kalıcı hesap kurtarma bu sürümde yoktur.
+- Çevrimiçi durumu anlık kopuşlarda yaklaşık 60 saniyede güncellenir. Realtime olayları kaçırıldığında açık uygulama 7 saniyede bir yeniler.
+- Uzun sohbetlerde ilk yüklemede son 200 mesaj gösterilir; eski mesajlar ayrıca yüklenebilir.
+- Tarayıcı bildirimleri ve mikrofon desteği cihaza, izinlere ve HTTPS'e bağlıdır.
+
+## Yayınlama
+
+GitHub kaynak deposu: https://github.com/trocki59-byte/trocki-messanger
+
+Sites kimliği `.openai/hosting.json` içinde tutulur. Statik paket `dist/` ve hosting manifestinden oluşur. Canlı yayın için derlenen commit, Sites kaynak deposuna da gönderilir. Kod değişiklikleri tek başına otomatik yayın yapmaz.
