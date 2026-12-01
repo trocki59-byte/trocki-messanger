@@ -19,7 +19,7 @@ const blocked=id=>state.blocks.some(b=>b.blocked_id===id);
 const preview=m=>!m?'Henüz mesaj yok':m.kind==='image'?'Fotoğraf':m.kind==='audio'?'Sesli mesaj':m.body;
 function icons(){createIcons({icons:iconSet,attrs:{'stroke-width':1.7}});}
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),4500);}
-function errorText(error){if(/anonymous.*disabled/i.test(error.message||''))return 'Misafir girişi henüz açık değil. Supabase projesinde anonim giriş etkinleştirilmeli.';if(error.code==='42501')return 'Bu işlem için izin yok. Kişi engelleme durumunu veya sohbet erişimini kontrol et.';if(/fetch|network/i.test(error.message||''))return 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';return error.message||'İşlem tamamlanamadı. Tekrar dene.';}
+function errorText(error){if(/anonymous.*disabled/i.test(error.message||''))return 'Misafir hesabına şu anda bağlanılamıyor. Lütfen biraz sonra tekrar dene.';if(error.code==='42501')return 'Bu işlem için izin yok. Kişi engelleme durumunu veya sohbet erişimini kontrol et.';if(/fetch|network/i.test(error.message||''))return 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';return error.message||'İşlem tamamlanamadı. Tekrar dene.';}
 async function action(fn){try{await fn();}catch(error){toast(errorText(error));}}
 function avatar(p,group=false){return `<span class="avatar ${group?'group':''}">${group?icon('users'):e(initials(name(p)))}${!group&&isOnline(p.last_seen)?'<span class="presence"></span>':''}</span>`;}
 function setTheme(theme){if(!THEMES.includes(theme))return;document.documentElement.dataset.theme=theme;try{localStorage.setItem('tm-theme',theme)}catch{} }

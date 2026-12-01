@@ -26,7 +26,9 @@ Vite `dist/` dizinine statik çıktı üretir. Supabase bağlantısı `src/api.j
 
 ## Mevcut Supabase
 
-Proje: `ytgsmsvrkglszvitefdn`. Mevcut `profiles` ve eski `messages` korunmuştur. Yeni sohbetler `tm_*` tablolarını kullanır. `supabase/schema.sql`, eklenen yapının nihai referansıdır; mevcut projeye tekrar çalıştırılmamalıdır. Canlı projeye `trocki_guest_messenger` ve `bound_receipts_to_observed_messages` değişiklikleri uygulanmıştır.
+Proje: `jcavmmyzrssgchloagii` (trocki-messenger). Bu uygulama için oluşturulan bağımsız Supabase projesidir; önceki VITANEX projesi kullanılmaz.
+
+`supabase/bootstrap-new-project.sql`, boş projeye uygulanmış başlangıç şemasıdır. Canlı projeye `trocki_messenger_initial_schema` migration'ı uygulanmıştır. Aynı projeye tekrar çalıştırılmamalıdır. `supabase/schema.sql` önceki kurulumdan gelen şema referansıdır; yeni boş kurulumlar için bootstrap dosyası kullanılır.
 
 **Gerekli ayar:** Authentication → Sign In / Providers → Anonymous Sign-Ins → Allow anonymous sign-ins → Save.
 

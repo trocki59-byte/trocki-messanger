@@ -1,6 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {validateText,validateFile} from './domain.js';
-export const supabase=createClient('https://ytgsmsvrkglszvitefdn.supabase.co','sb_publishable_Q3_usy3sBybxkiT8vN8A7g_26KC2lcc');
+export const supabase=createClient('https://jcavmmyzrssgchloagii.supabase.co','sb_publishable_xkUhG6wonmRt_yX7fatBIg_JaJpnD7F');
 export const checked=({data,error})=>{if(error)throw error;return data;};
 export async function startGuest(){
  const {session}=checked(await supabase.auth.getSession());
