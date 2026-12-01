@@ -47,3 +47,9 @@ RLS, sohbet üyeliğine göre erişimi sınırlar. `messenger-media` bucket'ı �
 GitHub kaynak deposu: https://github.com/trocki59-byte/trocki-messanger
 
 Sites kimliği `.openai/hosting.json` içinde tutulur. Statik paket `dist/` ve hosting manifestinden oluşur. Canlı yayın için derlenen commit, Sites kaynak deposuna da gönderilir. Kod değişiklikleri tek başına otomatik yayın yapmaz.
+
+## GitHub Pages otomatik yayını
+
+`.github/workflows/pages.yml`, `main` dalına gönderilen her değişiklikte `npm ci`, `npm test` ve `npm run build` çalıştırır. Yalnızca başarılı derlemenin `dist/` çıktısı GitHub Pages'e yayınlanır. Pull request'lerde test ve derleme yapılır; yayın yapılmaz. Actions ek bir Supabase gizli anahtarı gerektirmez.
+
+GitHub depo ayarı: **Settings → Pages → Source: GitHub Actions**. `vite.config.js` içindeki göreli taban yolu, hem depo alt dizinindeki Pages adresini hem Sites adresini destekler.
